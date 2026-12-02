@@ -44,7 +44,6 @@
             margin: 0;
             padding: 20px;
             padding-bottom: 50px;
-            cursor: url('inne/cursorspiderman2.png'), auto;
         }
 
         .container {
@@ -60,7 +59,6 @@
             padding-bottom: 10px;
         }
 
-        /* Sekcje rozwijane */
         details {
             background: var(--bg-card);
             margin-bottom: 15px;
@@ -71,7 +69,6 @@
 
         summary {
             padding: 15px 20px;
-            cursor: pointer;
             font-weight: bold;
             font-size: 1.1em;
             background: var(--bg-card);
@@ -153,7 +150,6 @@
 
         label {
             order: 2;
-            cursor: pointer;
             font-size: 0.9em;
             line-height: 1.3;
             margin-bottom: 12px;
@@ -166,7 +162,6 @@
             width: 22px;
             height: 22px;
             accent-color: var(--marvel-red);
-            cursor: pointer;
             appearance: none;
             -webkit-appearance: none;
             background-color: #000000;
@@ -193,13 +188,6 @@
 
         .item:has(input[type="checkbox"]:checked) {
             opacity: 0.5;
-        }
-
-        .item,
-        .item *,
-        input[type="checkbox"], 
-        summary {
-            cursor: url('inne/cursorspiderman3.png') 24 0, pointer !important;
         }
 
         input[type="checkbox"]:checked ~ label {
@@ -233,7 +221,20 @@
         height: auto !important;
         min-height: 100%;
         overflow-x: hidden;
-        cursor: url('inne/cursorspiderman2.png'), auto !important;
+        }
+
+        html, body, *, *::before, *::after {
+            cursor: none !important;
+        }
+
+        #spidey-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 999999;
+            will-change: transform;
+            transform: translate3d(-100px, -100px, 0);
         }
 
     </style>
@@ -1799,66 +1800,92 @@
 
     </div>
 
-    <script>
-document.addEventListener("DOMContentLoaded", () => {
-    
-    const updateCounters = () => {
-        document.querySelectorAll('details').forEach(details => {
-            const counterSpan = details.querySelector('summary .counter');
-            if (counterSpan) {
-                const total = details.querySelectorAll('input[type="checkbox"]').length;
-                const checked = details.querySelectorAll('input[type="checkbox"]:checked').length;
-                counterSpan.textContent = `${checked}/${total}`;
+<img id="spidey-cursor" src="inne/cursorspiderman2.png" alt="">
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+        const updateCounters = () => {
+            document.querySelectorAll('details').forEach(details => {
+                const counterSpan = details.querySelector('summary .counter');
+                if (counterSpan) {
+                    const total = details.querySelectorAll('input[type="checkbox"]').length;
+                    const checked = details.querySelectorAll('input[type="checkbox"]:checked').length;
+                    counterSpan.textContent = `${checked}/${total}`;
+                }
+            });
+        };
+
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach(checkbox => {
+            const isChecked = localStorage.getItem(checkbox.id) === 'true';
+            checkbox.checked = isChecked;
+
+            checkbox.addEventListener('change', (e) => {
+                localStorage.setItem(e.target.id, e.target.checked);
+                updateCounters();
+            });
+        });
+
+        updateCounters();
+        document.querySelectorAll('details').forEach(parentDetails => {
+            parentDetails.addEventListener('toggle', () => {
+                if (!parentDetails.open) {
+                    parentDetails.querySelectorAll('details').forEach(childDetails => {
+                        childDetails.removeAttribute('open');
+                    });
+                }
+            });
+        });
+
+        document.querySelectorAll('label').forEach(label => {
+            label.addEventListener('click', (e) => {
+                if (e.target.tagName.toLowerCase() === 'input') {
+                    return;
+                }
+
+                e.preventDefault();
+
+                const targetId = label.getAttribute('for');
+                const checkbox = targetId ? document.getElementById(targetId) : label.querySelector('input[type="checkbox"]');
+
+                if (checkbox) {
+                    checkbox.checked = !checkbox.checked;
+                    checkbox.dispatchEvent(new Event('change'));
+                }
+            });
+        });
+
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+
+        const spideyCursor = document.getElementById('spidey-cursor');
+        const normalSrc = 'inne/cursorspiderman2.png';
+        const clickSrc = 'inne/cursorspiderman3.png';
+
+        document.addEventListener('mousemove', (e) => {
+            const isClickable = e.target.closest('.item, summary, input[type="checkbox"], label');
+
+            if (isClickable) {
+                spideyCursor.src = clickSrc;
+                spideyCursor.style.transform = `translate3d(${e.clientX - 24}px, ${e.clientY}px, 0)`;
+            } else {
+                spideyCursor.src = normalSrc;
+                spideyCursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
             }
         });
-    };
 
-    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-    checkboxes.forEach(checkbox => {
-        const isChecked = localStorage.getItem(checkbox.id) === 'true';
-        checkbox.checked = isChecked;
-
-        checkbox.addEventListener('change', (e) => {
-            localStorage.setItem(e.target.id, e.target.checked);
-            updateCounters(); 
+        document.addEventListener('mouseleave', () => {
+            spideyCursor.style.display = 'none';
         });
+
+        document.addEventListener('mouseenter', () => {
+            spideyCursor.style.display = 'block';
+        });
+
     });
-
-    updateCounters(); 
-    document.querySelectorAll('details').forEach(parentDetails => {
-        parentDetails.addEventListener('toggle', () => {
-            if (!parentDetails.open) {
-                parentDetails.querySelectorAll('details').forEach(childDetails => {
-                    childDetails.removeAttribute('open');
-                });
-            }
-        });
-    });
-
-    document.querySelectorAll('label').forEach(label => {
-        label.addEventListener('click', (e) => {
-            if (e.target.tagName.toLowerCase() === 'input') {
-                return;
-            }
-            
-            e.preventDefault();
-            
-            const targetId = label.getAttribute('for');
-            const checkbox = targetId ? document.getElementById(targetId) : label.querySelector('input[type="checkbox"]');
-            
-            if (checkbox) {
-                checkbox.checked = !checkbox.checked;
-                checkbox.dispatchEvent(new Event('change')); 
-            }
-        });
-    });
-
-    if ('scrollRestoration' in history) {
-        history.scrollRestoration = 'manual';
-    }
-    window.scrollTo(0, 0);
-
-});
 </script>
 </body>
 </html>
