@@ -38,12 +38,13 @@
             background-repeat: no-repeat;
             color: var(--text-light);
             font-family: 'MarvelFont', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            box-sizing: border-box;
             height: auto !important;
             min-height: 100vh;
             overflow-x: hidden;
             margin: 0;
             padding: 20px;
-            padding-bottom: 50px;
+            padding-bottom: 20px;
         }
 
         .container {
@@ -235,6 +236,24 @@
             z-index: 999999;
             will-change: transform;
             transform: translate3d(-100px, -100px, 0);
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--marvel-red);
+            border-radius: 5px;
+            border: 2px solid #000000;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff1e1e;
         }
 
     </style>
